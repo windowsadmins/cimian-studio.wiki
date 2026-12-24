@@ -16,8 +16,8 @@ The search box filters as you type. It matches, case-insensitively, on five fiel
 
 `name`, `display_name`, `description`, `developer`, `category`.
 
-Version, catalogs, file path and script bodies are **not** searched here. Use the repository-wide
-search in the title bar for a full-text scan — see [Getting Started](Getting-Started).
+Version, catalogs, file path and script bodies are **not** searched here. Use the **Search the repo**
+box on the Dashboard for a full-text scan — see [Getting Started](Getting-Started).
 
 A non-empty search expands every group so matches are visible.
 
@@ -134,8 +134,9 @@ Checkboxes: **Unattended install**, **Unattended uninstall**, **Uninstallable**,
 Then **Install window** with **Start (HH:MM)**, **End (HH:MM)** and **Weekdays (e.g. Mon, Tue)**.
 Blank all three and the `install_window:` block is dropped on save.
 
-`Uninstallable` writes `true` when checked and omits the key when not. `On demand` is omitted when
-false.
+`Uninstallable` writes `true` when checked. When unchecked it writes `false`, unless the file never had
+the key, in which case the key stays absent (the v0.0.2 release omits it when unchecked, which leaves
+the item removable). `On demand` is omitted when false.
 
 ### Requirements
 
@@ -237,13 +238,8 @@ See [Pkgsinfo Field Reference](Pkgsinfo-Field-Reference#how-the-file-is-written)
 order and normalisation. The two things to internalise:
 
 - **YAML comments are lost on save.**
-- **Keys the model does not know are dropped on save.** `installer_timeout`, `restart_action`,
-  `precache`, `recurring`, `success_codes`, `force_install_after_date`, `check:`,
-  `unused_software_removal_info`, `install_script` / `uninstall_script` / `version_script`, and
-  `installs[].display_name` all fall in this category. `_metadata` is the only preserved
-  out-of-model block.
-
-Check the Git tab's diff before committing a GUI save of a pkginfo you did not author.
+- **Keys the model does not know are kept on save.** They have no control in the editor. The v0.0.2
+  release drops them, so with that build check the Git tab's diff before committing.
 
 ## Validation
 

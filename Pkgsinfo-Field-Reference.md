@@ -6,8 +6,7 @@ pkginfo reader (`cli/makecatalogs/Models/PkgsInfo.cs`), which is what actually c
 so the names here are the ones the fleet reads, not the ones the GUI invented.
 
 Read this page together with [Editing Package Info](Editing-Package-Info), which describes the
-controls, and with the **round-trip warning** at the bottom, which is the single most important thing
-on this page.
+controls.
 
 ## Conventions
 
@@ -30,6 +29,7 @@ on this page.
 | `icon_name` | string | field | Filename inside the repo's `icons/` directory. Set this when the icon filename is not `<name>.png`. |
 | `catalogs` | list of string | field (checkboxes) | Which catalogs this pkginfo is published into. See [Catalogs And Promotion](Catalogs-And-Promotion). |
 | `identifier` | string | round-trip | Legacy. The Cimian runtime never reads it. Preserved if present, never shown. |
+| `installer_type` | string | round-trip | Legacy top-level key; `installer.type` is the one to use. Preserved if present, never shown. |
 
 ## Installer
 
@@ -65,7 +65,7 @@ forever, or reinstalls on every run.
 | --- | --- | --- | --- |
 | `uninstaller` | list of installer blocks | read-only | Cimian models uninstall as a **sequence of operations**, each with the same field set as `installer:`. The editor lists them one line per operation and does not edit them — edit the YAML directly for advanced cases. |
 | `uninstaller_path` | string | field | Path to an uninstaller executable. |
-| `uninstallable` | boolean | field (checkbox) | Whether the client is permitted to remove this item. Written only when true. |
+| `uninstallable` | boolean | field (checkbox) | Whether the client is permitted to remove this item; an absent key means removable. Written as `false` when unchecked, unless the file never had the key (v0.0.2 omits it instead). |
 
 ## Behaviour flags
 
@@ -103,8 +103,8 @@ forever, or reinstalls on every run.
 | `identity_name` | string | MSIX/APPX identity name (type `msix`). |
 
 The client's reader also accepts `display_name` on an `installs[]` entry — an ARP DisplayName
-fallback for wrapper MSIs that leave no Windows Installer registration. **Cimian Studio's model does
-not carry it**, so it is dropped on save. See the round-trip warning.
+fallback for wrapper MSIs that leave no Windows Installer registration. Cimian Studio has no field for
+it, but keeps it on save; the v0.0.2 release drops it.
 
 ## Scripts
 
@@ -117,8 +117,8 @@ PowerShell syntax highlighting.
 | `postinstall_script` | After a successful install. |
 | `preuninstall_script` | Before the uninstall operations. |
 | `postuninstall_script` | After a successful uninstall. |
-| `installcheck_script` | Decides whether an install is needed. A non-zero exit means "install needed". |
-| `uninstallcheck_script` | Decides whether an uninstall is needed. |
+| `installcheck_script` | Decides whether an install is needed. Exit 0 means "install needed"; a non-zero exit means no install is needed. |
+| `uninstallcheck_script` | Decides whether an uninstall is needed. Exit 0 means "removal needed"; a non-zero exit skips removal. |
 
 ## Schedule
 
@@ -161,36 +161,16 @@ Also applied on every save:
 **YAML comments are lost.** The file is reserialized from the parsed model, so `#` comments in a
 pkginfo do not survive a save from the GUI.
 
-## Round-trip warning: keys the editor drops
+## Keys the editor has no field for
 
-Cimian Studio's reader ignores unmatched properties. A key that is not on its model is read past and
-**not written back** — saving the file in the GUI silently removes it. The `_metadata` block is the
-only out-of-model data that is preserved.
-
-The Cimian client understands these keys, and Cimian Studio's model does **not** carry them:
-
-| Key | What it does in Cimian |
-| --- | --- |
-| `installer.success_codes` | Extra process exit codes to treat as success beyond `0` and `3010`. |
-| `installer_timeout` | Per-item override of the fleet installer timeout, in seconds. |
-| `restart_action` | Restart behaviour after install. |
-| `force_install_after_date` | Deadline after which the install is forced. |
-| `precache` | Download the payload ahead of the install run. |
-| `recurring` | Marks an idempotent maintenance item that is designed to run every session, exempting it from install-loop suppression. |
-| `unused_software_removal_info` | Opt-in unused-software removal (`removal_days`, `paths`, `minimum_history_days`). |
-| `check` | Structured `registry:` / `file:` / `script:` detection block. |
-| `install_script`, `uninstall_script`, `version_script` | Alternate script slots the client reads. |
-| `installs[].display_name` | ARP DisplayName fallback for wrapper MSIs. |
-| `loop_fingerprint` | Stamped into catalogs by `makecatalogs`; not a pkgsinfo authoring key, listed here for completeness. |
-
-Practical rule: **if a pkginfo uses any key in that table, do not save it from Cimian Studio.** Edit
-it in a text editor, or make the GUI edit and then diff the file in the Git tab before committing —
-the diff will show the removal. The Git tab exists partly for this reason; see
-[Troubleshooting](Troubleshooting).
+Keys the model does not know are kept on save, at every level, and top-level ones are sorted
+alphabetically with the rest. YAML comments and top-level empty strings are still dropped. Removing an
+`installs` row removes its extra keys. The v0.0.2 release predates this: saving a file with it removes
+those keys, so check the diff in the Git tab before committing.
 
 ## Worked example
 
-A complete pkginfo using only keys the editor round-trips safely:
+A complete example pkginfo:
 
 ```yaml
 name: firefox

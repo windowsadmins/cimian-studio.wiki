@@ -26,7 +26,7 @@ carries over.
 | `installs` array | `installs` array — but with Windows detection types |
 | `receipts` array | No equivalent. Windows detection is `installs` entries of type `msi` / `msix` / `registry` / `file`. |
 | `blocking_applications` (app names) | `blocking_applications` (process names, `firefox.exe`) |
-| `RestartAction`, `installer_choices_xml`, `installer_environment` | Not modelled by the editor. `restart_action` is a real Cimian key but the GUI does not carry it. |
+| `RestartAction`, `installer_choices_xml`, `installer_environment` | Not modelled by the editor. `restart_action` is a real Cimian key; the GUI has no control for it but keeps it on save (the v0.0.2 release drops it). |
 | Icon hashes in `_icon_hashes.plist` | Same file, same shape, regenerated from the Icons view |
 
 ## Things that work the way you expect
@@ -78,18 +78,6 @@ A GUI save reserializes the whole file. That means:
 - Empty strings and empty collections disappear rather than being written empty.
 
 If your repo relies on comments in pkginfo files, keep those files out of the GUI.
-
-### Some keys are dropped on save
-
-This is the one that will bite you. Cimian Studio's model does not carry every key the Cimian client
-reads, and unknown keys are not preserved. `installer_timeout`, `restart_action`, `precache`,
-`recurring`, `success_codes`, `force_install_after_date`, `check:`,
-`unused_software_removal_info`, `install_script` / `uninstall_script` / `version_script` and
-`installs[].display_name` are read past and **not written back**. The `_metadata:` block is the only
-out-of-model data that survives.
-
-See [Pkgsinfo Field Reference](Pkgsinfo-Field-Reference#round-trip-warning-keys-the-editor-drops).
-MunkiAdmin, by contrast, round-trips unknown pkginfo keys because it edits the plist dictionary.
 
 ### The repository is a filesystem path, always
 

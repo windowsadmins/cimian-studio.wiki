@@ -50,10 +50,8 @@ Full walkthrough: [Getting Started](Getting-Started).
 
 ## Read these before you edit a repository in anger
 
-- **A GUI save rewrites the whole file.** Comments are lost, keys are reordered into canonical form,
-  and any key the app's model does not know is dropped —
-  [the round-trip warning](Pkgsinfo-Field-Reference#round-trip-warning-keys-the-editor-drops) lists
-  exactly which.
+- **A GUI save rewrites the whole file.** Comments are lost and keys are reordered into canonical
+  form. Keys the app has no field for are kept, although the v0.0.2 release drops them.
 - **Clicking away does not discard, and Revert is not "reload from disk."** See
   [Getting Started](Getting-Started#four-things-that-will-surprise-you-once).
 - **A file whose YAML does not parse is silently dropped from the browser.** No error, no warning.

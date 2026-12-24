@@ -93,16 +93,9 @@ them.
 
 ### Keys disappeared from a pkginfo after I saved it
 
-**Cause.** The editor's model does not carry every key the Cimian client reads, and unknown keys are
-not preserved. `installer_timeout`, `restart_action`, `precache`, `recurring`,
-`installer.success_codes`, `force_install_after_date`, `check:`, `unused_software_removal_info`,
-`install_script` / `uninstall_script` / `version_script` and `installs[].display_name` are all read
-past and dropped on write. YAML comments go too.
-
-**Fix.** Restore the file from git and edit it in a text editor. Prevention: before committing a GUI
-save of a pkginfo you did not author, look at the diff in the Git tab. The removals are obvious there.
-
-See [Pkgsinfo Field Reference](Pkgsinfo-Field-Reference#round-trip-warning-keys-the-editor-drops).
+Current code removes only YAML comments and top-level empty-string values on save. The v0.0.2 release
+also drops every key the editor has no field for: restore the file from git, then edit it in a text
+editor or use a build from the current `main` branch.
 
 ### A detection rule lost its GUIDs
 

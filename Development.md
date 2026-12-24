@@ -41,13 +41,13 @@ tests/
 Clean-architecture layering with WinUI 3 on top. `Core` holds the domain models
 (`Models/{Packages,Manifests,Catalogs,Predicates,Repository,Git,Search,Icons,Builds,Imports}`) and the
 service interfaces (`I*Service`, `ISessionState`) and depends on nothing. `Infrastructure` implements
-them against the filesystem, `git.exe`, and the Cimian CLIs. `CimianStudio` is the shell: the DI graph
-is built in `App.xaml.cs` using `Microsoft.Extensions.Hosting`, services register as singletons and
-pages/view-models as transients. MVVM uses `CommunityToolkit.Mvvm` source generators
+them against the filesystem, Git (`git.exe` and LibGit2Sharp), and the Cimian CLIs. `CimianStudio` is the shell: the DI graph
+is built in `App.xaml.cs` using `Microsoft.Extensions.Hosting`, services register as singletons;
+most pages are transient, and view-models are a mix. MVVM uses `CommunityToolkit.Mvvm` source generators
 (`[ObservableProperty]`, `[RelayCommand]`).
 
-Two pages are deliberately singletons so cross-tab handoffs work on a live instance: `GitPage` and
-`ImportPage` (Packages drop → Import, Import → Git).
+`GitPage`, `ImportPage`, `BuildPage` and `SettingsPage` are singletons so state and cross-tab handoffs
+(Packages drop → Import, Import → Git) survive navigation.
 
 `App.PendingPackageSelection` / `App.PendingManifestSelection` are one-shot statics consumed by the
 next-loaded page. They are for navigation handoff only; do not turn them into long-lived state.
@@ -219,7 +219,8 @@ at a production machine):
 GitHub download. Two guards are deliberate:
 
 - It **refuses to run a `cimipkg.exe` whose Authenticode subject does not match the expected subject**
-  (`$env:CIMIPKG_EXPECTED_SUBJECT` overrides).
+  (`$env:CIMIPKG_EXPECTED_SUBJECT`). It must be set for a local `-Release`, because the default is a
+  placeholder that rejects every `cimipkg.exe`.
 - The GitHub download path requires `$env:CIMIPKG_VERSION` to name a release tag. There is no
   "latest" fallback, on purpose.
 

@@ -39,8 +39,6 @@ The labels name the flag explicitly, so what you set is what is passed:
 | Minimum Cimian version | `--minimum_cimian_version` |
 | Extract icon | `--extract-icon` |
 | Scripts expander — paths to PowerShell files | `--preinstall-script`, `--postinstall-script`, `--preuninstall-script`, `--postuninstall-script`, `--install-check-script`, `--uninstall-check-script` |
-| (internal) detected paths added to the pkginfo `installs` array | `--installs-array`, repeated |
-| (internal) icon output path | `--icon` |
 
 The installer path is the positional argument. The open repository's root is always passed as
 `--repo_path`, so the run never falls back to `cimiimport`'s config file. `--nointeractive` is always
@@ -56,7 +54,7 @@ taking the newest new `.yaml` as the pkginfo and the newest new file as the payl
 "open most-recent pkginfo" button uses.
 
 Because the import writes the pkginfo directly rather than going through the app's own save path, the
-tab explicitly nudges the Packages and Catalogs views to refresh afterwards.
+tab explicitly tells the Packages, Categories and Developers views to refresh afterwards.
 
 ### Tool discovery and failure
 
@@ -121,7 +119,7 @@ Actions: **Build Package**, **Options**, **Import into Repo**, **Reveal Built Pa
 | `override_uninstall_script`, `upgrade_code`, `msi_properties` | Advanced. |
 
 Keys outside that set are held in passthrough dictionaries and re-emitted, so a load-and-save round
-trip does not drop fields you authored by hand — unlike the pkginfo editor.
+trip does not drop fields you authored by hand.
 
 Values commonly contain placeholders such as `${TIMESTAMP}` and `${ARCH}`; they are preserved verbatim
 rather than resolved or normalised.
@@ -167,8 +165,10 @@ switches so an in-flight build and its console output survive navigation.
 
 ## Git
 
-A full working-tree client scoped to the repository you have open. It shells out to `git.exe` rather
-than using a library binding, so your hooks, credential helper and config all behave normally.
+A full working-tree client scoped to the repository you have open. Commit, push, pull, fetch, stash,
+history and the history-rewriting commands run `git.exe`, so hooks, the credential helper and config
+apply. Status, diffs, file staging, branch listing and branch checkout use LibGit2Sharp; switching
+branches from the app does not run git hooks.
 
 The git root is found by walking up from the repository path. If there is none, the tab reports
 *No git repository detected for this Cimian deployment.* and the title-bar git chip is hidden; the
@@ -231,7 +231,7 @@ The per-commit context menu:
 | **Merge** | Merge into HEAD. |
 | **Rebase onto This** | Rebase the current branch onto that commit. |
 | **Reset to This...** | Soft, mixed or hard reset. |
-| **Copy Hash** / **Copy Subject** / **Copy as .patch** | Clipboard helpers; the patch is `git format-patch -1 --stdout`. |
+| **Copy Hash** / **Copy Subject** / **Copy as .patch** | Clipboard helpers; the patch is in `git format-patch` mailbox format. |
 
 Rewriting published history from here is as dangerous as it is from the command line. The GUI does not
 add guardrails beyond git's own.

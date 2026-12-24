@@ -151,7 +151,8 @@ Edit opens a **Condition** dialog with **OK** and **Cancel** and two tabs.
 keypath's type.
 
 **Custom** is a raw text box for expressions the builder cannot represent, with the placeholder
-`hostname == 'MAC-123' AND os_vers_major >= 11`.
+`hostname == 'MAC-123' AND os_vers_major >= 11`. The placeholder does not match Windows 11, which
+reports major version 10; use `os_build_number >= 22000` instead.
 
 The tabs sync: opening an existing condition parses it into the builder, and an expression that will
 not parse drops you into Custom with the raw text. Once you edit the Custom box by hand, switching
@@ -173,6 +174,9 @@ back and forth stops overwriting it.
 | `>=` | is at least | integer |
 | `<` | is less than | integer, date |
 | `<=` | is at most | integer |
+
+The client does not support `MATCHES`; use `LIKE`. A condition written with `matches` will not
+evaluate.
 
 **Keypaths** — the machine facts the client can evaluate, in dropdown order:
 
@@ -207,6 +211,11 @@ back and forth stops overwriting it.
 | `storage_type` | Primary storage type | string |
 | `storage_capacity_gb` | Primary storage size (GB) | integer |
 
+The client also evaluates facts the builder does not offer, which you write in the **Custom** tab:
+`gpu_pci_ids` and `gpu_vendors` (lists), `gpu_driver_missing` (true/false), and facts printed as
+`key=value` lines by condition scripts in `C:\ProgramData\ManagedInstalls\conditions`. Write custom
+fact names in lowercase.
+
 **What gets written.** A row serializes as `<keypath> <operator> <value>`. Strings and dates are
 single-quoted with embedded quotes escaped; integers and booleans are emitted bare. String-list
 keypaths (`catalogs`, `gpu_names`) become `ANY` membership tests, with `CONTAINS` mapped to `==` and
@@ -214,7 +223,7 @@ keypaths (`catalogs`, `gpu_names`) become `ANY` membership tests, with `CONTAINS
 
 ```yaml
 conditional_items:
-  - condition: hostname == 'LAB-01' AND os_vers_major >= 11
+  - condition: hostname == 'LAB-01' AND os_build_number >= 22000
     managed_installs:
       - vscode
   - condition: ANY catalogs == 'Production'
@@ -252,8 +261,9 @@ is written.
 
 On write, `included_manifests` entries are normalised from `\` to `/` — manifest references are paths
 consumed by agents, not Windows paths. Null values and empty collections are omitted, so a cleared
-field disappears from the file rather than being written empty. Unlike pkginfo, manifests get **no key
-reordering**. The write is a plain full overwrite: no backup, no merge, no atomic rename, and YAML
+field disappears from the file rather than being written empty. Unlike pkginfo, manifest keys are not
+sorted: they keep the model's order. Keys the editor does not know are kept, with `name` written first
+and the others after the known keys (the v0.0.2 release drops them). The write is a plain full overwrite: no backup, no merge, no atomic rename, and YAML
 comments do not survive.
 
 ## Validation

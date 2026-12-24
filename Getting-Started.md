@@ -119,10 +119,8 @@ Step 5 is not optional if your repo is under git — Cimian Studio never commits
   hold flushed edits. To go back to the committed state, discard the file in the Git tab.
 - **Rebuild reads files, not editors.** Save (or Save all) before rebuilding catalogs; the
   confirmation dialog says so.
-- **A GUI save rewrites the whole file.** Comments are lost, keys are reordered into canonical form,
-  and any key the app's model does not know is dropped. Read the
-  [round-trip warning](Pkgsinfo-Field-Reference#round-trip-warning-keys-the-editor-drops) before
-  saving pkginfo files you did not author.
+- **A GUI save rewrites the whole file.** Comments are lost and keys are reordered into canonical
+  form. The v0.0.2 release also drops keys the app has no field for.
 
 ## 5. Point the app at your CLI tools
 

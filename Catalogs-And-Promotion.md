@@ -51,7 +51,7 @@ Each row shows the catalog name and its package count. Right: a search box
 (*Search packages in this catalog*) and a tree of that catalog's contents.
 
 The tree groups by category — blank categories land in `(Uncategorized)`, always last — and then by
-package name. A package with several versions in the catalog collapses into a
+display name. A package with several versions in the catalog collapses into a
 `{name} ({n} versions)` parent whose children are the versions, newest first (numeric segments compare
 numerically, so 10 sorts above 9).
 

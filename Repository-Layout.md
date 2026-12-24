@@ -16,8 +16,8 @@ files it treats as generated.
   icons/         icon files (.png, .jpg, .jpeg, .icns) + _icon_hashes.plist
 ```
 
-Directory names are fixed constants in the app (`CimianStudio.Shared.Constants.RepositoryDirectories`)
-and are not configurable. The paths are derived from the root that you open:
+Directory names are fixed in the app and are not configurable.
+The paths are derived from the root that you open:
 
 | Property | Path |
 | --- | --- |
@@ -89,14 +89,8 @@ app tries the wrapped shape first and falls back to the bare list if YAML parsin
 ## Package filenames
 
 Cimian Studio does not require a particular pkginfo filename, and it never renames a file you edit.
-When it creates one (`CreatePackageAsync`, used by the import path) it writes:
-
-```text
-<pkgsinfo>\<relative path>\<name>-<version>.yaml
-```
-
-falling back to `<name>.yaml` when the version is blank. Changing `name` or `version` in the editor
-rewrites the file in place under its existing filename — see [Editing Package Info](Editing-Package-Info).
+When you import, `cimiimport` chooses the pkginfo filename. Changing `name` or
+`version` in the editor rewrites the file in place under its existing filename — see [Editing Package Info](Editing-Package-Info).
 
 ## Installer payload paths
 
@@ -108,11 +102,6 @@ rewrites the file in place under its existing filename — see [Editing Package 
 
 That means both `pkgs/Mozilla/Firefox-120.0.exe` and `Mozilla/Firefox-120.0.exe` resolve, which
 matches what `cimiimport` writes and what the client fetches.
-
-## Creating a new repository
-
-"New repository" creates the root and four directories — `catalogs`, `manifests`, `pkgsinfo`,
-`pkgs` — then opens it. `icons` is not created; it appears the first time you add an icon.
 
 ## Where the repository is, and is not
 

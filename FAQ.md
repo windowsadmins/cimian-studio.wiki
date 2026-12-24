@@ -68,15 +68,11 @@ or **Save all (N)**.
 
 ### Will saving from the GUI mangle my hand-written pkginfo?
 
-It will reformat it, and it can lose data. A save reserializes the whole file: comments are gone, keys
-are rewritten in canonical order, empty values are dropped — and **any key the app's model does not
-know is not written back**. That list includes `installer_timeout`, `restart_action`, `precache`,
-`recurring`, `success_codes`, `force_install_after_date`, `check:`,
-`unused_software_removal_info`, `install_script`/`uninstall_script`/`version_script`, and
-`installs[].display_name`. The `_metadata:` block is the one exception and round-trips verbatim.
+It will reformat it. Comments are lost, keys are rewritten in canonical order and empty values are
+dropped. Keys the app has no field for are kept, although the v0.0.2 release drops them.
 
-Check the Git diff before committing a GUI save of a file you did not author. See the
-[round-trip warning](Pkgsinfo-Field-Reference#round-trip-warning-keys-the-editor-drops).
+Check the Git diff before committing a GUI save of a file you did not author. See
+[how the file is written](Pkgsinfo-Field-Reference#how-the-file-is-written).
 
 ### Does it validate that a package name in a manifest actually exists?
 
