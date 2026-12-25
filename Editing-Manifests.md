@@ -151,8 +151,8 @@ Edit opens a **Condition** dialog with **OK** and **Cancel** and two tabs.
 keypath's type.
 
 **Custom** is a raw text box for expressions the builder cannot represent, with the placeholder
-`hostname == 'MAC-123' AND os_vers_major >= 11`. The placeholder does not match Windows 11, which
-reports major version 10; use `os_build_number >= 22000` instead.
+`hostname == 'MAC-123' AND os_build_number >= 22000`. Test for Windows 11 by build number, since it
+reports major version 10.
 
 The tabs sync: opening an existing condition parses it into the builder, and an expression that will
 not parse drops you into Custom with the raw text. Once you edit the Custom box by hand, switching
@@ -169,14 +169,13 @@ back and forth stops overwriting it.
 | `BEGINSWITH` | begins with | string, date |
 | `ENDSWITH` | ends with | string |
 | `LIKE` | is like | string |
-| `MATCHES` | matches | string |
 | `>` | is greater than | integer, date |
 | `>=` | is at least | integer |
 | `<` | is less than | integer, date |
 | `<=` | is at most | integer |
 
-The client does not support `MATCHES`; use `LIKE`. A condition written with `matches` will not
-evaluate.
+The client has no `MATCHES` operator; use `LIKE`. An existing condition that uses `MATCHES` opens in
+the Custom tab with its text unchanged, and the client cannot evaluate it.
 
 **Keypaths** — the machine facts the client can evaluate, in dropdown order:
 
@@ -219,7 +218,8 @@ fact names in lowercase.
 **What gets written.** A row serializes as `<keypath> <operator> <value>`. Strings and dates are
 single-quoted with embedded quotes escaped; integers and booleans are emitted bare. String-list
 keypaths (`catalogs`, `gpu_names`) become `ANY` membership tests, with `CONTAINS` mapped to `==` and
-`NOT CONTAINS` to `!=`. Rows join with `AND` for All, `OR` for Any, and `NOT (… AND …)` for None.
+`NOT CONTAINS` (and `!=`) written as a negated test,
+`NOT (ANY catalogs == 'Testing')`. An existing `ANY … !=` condition opens in the Custom tab. Rows join with `AND` for All, `OR` for Any, and `NOT (… AND …)` for None.
 
 ```yaml
 conditional_items:
