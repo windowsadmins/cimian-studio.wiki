@@ -154,9 +154,14 @@ keypath's type.
 `hostname == 'MAC-123' AND os_build_number >= 22000`. Test for Windows 11 by build number, since it
 reports major version 10.
 
-The tabs sync: opening an existing condition parses it into the builder, and an expression that will
-not parse drops you into Custom with the raw text. Once you edit the Custom box by hand, switching
-back and forth stops overwriting it.
+The tabs sync: opening an existing condition parses it into the builder, and one the builder cannot
+write back with the same meaning stays in Custom with the raw text; the **Predicate Editor** tab is
+unavailable while the text is like that. Once you edit the Custom box by hand, switching back and
+forth stops overwriting it.
+
+In the v0.0.2 release, pressing **OK** on a hand-written condition opened in the builder can change
+what it matches, and it writes **None** as `NOT (a AND b)`. Check such a condition on the **Custom**
+tab.
 
 **Operators**
 
@@ -216,10 +221,10 @@ The client also evaluates facts the builder does not offer, which you write in t
 fact names in lowercase.
 
 **What gets written.** A row serializes as `<keypath> <operator> <value>`. Strings and dates are
-single-quoted with embedded quotes escaped; integers and booleans are emitted bare. String-list
+single-quoted, or double-quoted when the value contains a single quote; integers and booleans are emitted bare. String-list
 keypaths (`catalogs`, `gpu_names`) become `ANY` membership tests, with `CONTAINS` mapped to `==` and
 `NOT CONTAINS` (and `!=`) written as a negated test,
-`NOT (ANY catalogs == 'Testing')`. An existing `ANY … !=` condition opens in the Custom tab. Rows join with `AND` for All, `OR` for Any, and `NOT (… AND …)` for None.
+`NOT (ANY catalogs == 'Testing')`. An existing `ANY … !=` condition opens in the Custom tab. Rows join with `AND` for All, `OR` for Any, and `NOT (… OR …)` for None.
 
 ```yaml
 conditional_items:
@@ -234,9 +239,11 @@ conditional_items:
       - gpu-driver-bundle
 ```
 
-**What the builder will not parse.** Mixed `AND` and `OR` in one expression, parentheses other than a
-single outer `NOT (…)`, and nested `NOT`s. These are not errors — they simply open in the Custom tab,
-where you edit them as text. An empty expression is discarded and no condition is created.
+**What the builder will not parse.** Mixed `AND` and `OR` in one expression; parentheses other than
+an outer `NOT (…)` and the `NOT (ANY …)` form above; nested `NOT`s; `NOT (a AND b)`; `IN`; facts the
+builder does not list; an operator the fact's row does not offer; and a list fact compared with
+`CONTAINS`, which matches part of an item where the builder writes whole-item tests. These are not
+errors — they simply open in the Custom tab, where you edit them as text. An empty expression is discarded and no condition is created.
 
 **Nested conditions are read but not authorable.** `conditional_items` inside a conditional item is
 fully honoured on read, in chip contexts, in save, and in search — but the Conditions card only lists

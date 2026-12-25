@@ -95,7 +95,8 @@ an All / Any / None compound plus a raw-text tab for anything it cannot represen
 Windows facts — `hostname`, `arch`, `os_vers_major`, `domain`, `machine_type`, `joined_type`,
 `ram_total_gb`, `gpu_names` and so on. The builder cannot parse mixed `AND`/`OR`, parentheses other
 than a single outer `NOT (…)`, or nested `NOT`s; those open in the raw tab instead of erroring.
-Full list on [Editing Manifests](Editing-Manifests).
+It also leaves there any condition it could not write back with the same meaning. Full list on
+[Editing Manifests](Editing-Manifests).
 
 ### Are there keyboard shortcuts?
 
